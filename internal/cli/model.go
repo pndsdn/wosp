@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/pndsdn/wosp/internal/styles"
 )
 
 type model struct {
@@ -35,10 +36,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "up", "k":
 			if m.cursor > 0 {
 				m.cursor--
+			} else {
+				m.cursor = len(m.choices) - 1
 			}
 		case "down", "j":
 			if m.cursor < len(m.choices) {
-				m.cursor++
+				m.cursor = (m.cursor + 1) % len(m.choices)
 			}
 		case "enter", "space":
 			exec.Command("code", m.prefix+m.choices[m.cursor]).Run()
@@ -56,7 +59,8 @@ func (m model) View() tea.View {
 	for i, choice := range m.choices {
 		cursor := " "
 		if m.cursor == i {
-			cursor = ">"
+			cursor = styles.HoveredStyle().Render(">")
+			choice = styles.HoveredStyle().Render(choice)
 		}
 
 		fmt.Fprintf(&s, "%s %s\n", cursor, choice)
