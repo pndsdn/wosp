@@ -7,27 +7,30 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/pndsdn/wosp/internal/backend"
 	"github.com/pndsdn/wosp/internal/styles"
 )
 
-type model struct {
+type inlineModel struct {
+	styles  styles.Styles
 	choices []string
-	cursor  int
 	prefix  string
+	cursor  int
 }
 
-func initialModel(args []string, prefix string) model {
-	return model{
-		choices: args,
+func initInlineModel(prefix string) inlineModel {
+	return inlineModel{
+		choices: backend.GetWorkspaces(prefix),
 		prefix:  prefix,
+		styles:  styles.Init(),
 	}
 }
 
-func (m model) Init() tea.Cmd {
+func (m inlineModel) Init() tea.Cmd {
 	return nil
 }
 
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m inlineModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
@@ -52,15 +55,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m model) View() tea.View {
+func (m inlineModel) View() tea.View {
 	var s strings.Builder
 	s.WriteString("Workspaces:\n")
 
 	for i, choice := range m.choices {
 		cursor := " "
 		if m.cursor == i {
-			cursor = styles.HoveredStyle().Render(">")
-			choice = styles.HoveredStyle().Render(choice)
+			cursor = m.styles.Hovered.Render(">")
+			choice = m.styles.Hovered.Render(choice)
 		}
 
 		fmt.Fprintf(&s, "%s %s\n", cursor, choice)

@@ -17,5 +17,5 @@ var listWorkspacesCmd = &cobra.Command{
 }
 
 func listWorkspaces(cmd *cobra.Command, args []string) {
-	cli.ListWorkspaces(args)
+	cli.WospLs(args)
 }
